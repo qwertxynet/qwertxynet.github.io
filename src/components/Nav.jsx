@@ -11,6 +11,7 @@ const LINKS = [
   { id: 'contact', label: 'Contact', icon: 'chat' },
 ];
 
+// A beige plate with screws; the current tab gets a dark label and a glowing Bondi LED.
 export default function Nav() {
   const [active, setActive] = useState('home');
   const { soundOn, setSoundOn } = useSound();
@@ -38,30 +39,43 @@ export default function Nav() {
 
   return (
     <header className="nav-wrap">
-      <nav className="nav glass" aria-label="Main">
-        <a href="#home" className="nav-logo" aria-label="Qwertxy, back to top">
-          <span className="orb orb--chrome orb--xs" />
-          <span className="nav-logo-text">QX</span>
+      <nav className="nav plate" aria-label="Main">
+        <span className="screw nav-screw nav-screw--l" aria-hidden="true" />
+        <a href="#home" className="nav-mark" aria-label="QWERTXY, back to top">
+          <img src="/brand/x-key-96.webp" width="40" height="40" alt="" />
         </a>
-        <ul className="nav-links">
+        <ul className="nav-tabs">
           {LINKS.map((l) => (
             <li key={l.id}>
-              <a href={`#${l.id}`} className={`nav-link ${active === l.id ? 'is-active' : ''}`} aria-current={active === l.id ? 'true' : undefined}>
-                <Icon name={l.icon} size={16} />
-                <span>{l.label}</span>
+              <a
+                href={`#${l.id}`}
+                className={`nav-tab ${active === l.id ? 'is-on' : ''}`}
+                aria-current={active === l.id ? 'true' : undefined}
+                aria-label={l.label}
+              >
+                <span className={`led ${active === l.id ? 'led--b' : ''}`} aria-hidden="true" />
+                <Icon name={l.icon} size={17} className="nav-icon" />
+                <span className="nav-label">{l.label.toUpperCase()}</span>
               </a>
             </li>
           ))}
         </ul>
         <button
-          className={`nav-sound ${soundOn ? 'is-on' : ''}`}
+          className={`rocker ${soundOn ? 'is-on' : ''}`}
           onClick={toggleSound}
           aria-pressed={soundOn}
-          aria-label={soundOn ? 'Mute sound effects' : 'Turn on sound effects'}
+          aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'}
           title={soundOn ? 'Sound on' : 'Sound off'}
         >
-          <Icon name={soundOn ? 'soundOn' : 'soundOff'} size={17} />
+          <span className="rocker-switch" aria-hidden="true">
+            <span className="rocker-knob" />
+          </span>
+          <span className="rocker-label" aria-hidden="true">
+            <span className={`led ${soundOn ? 'led--a' : ''}`} />
+            SND
+          </span>
         </button>
+        <span className="screw nav-screw nav-screw--r" aria-hidden="true" />
       </nav>
     </header>
   );

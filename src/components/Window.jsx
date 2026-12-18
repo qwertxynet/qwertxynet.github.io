@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import Icon from './Icon';
 import { sfx } from '../audio/sfx';
 
-// An Aero-style application window. Minimize folds it up; close just
-// refuses with a wiggle, because the portfolio would be sad without it.
-export default function Window({ title, icon, children, className = '', bodyClass = '', onClose, closeRef }) {
+// A beige "platinum" late-90s Mac window: striped title bar, square close box on the
+// left, collapse box on the right. Close refuses with a wiggle (unless onClose is given,
+// as for project windows); collapse folds the window up.
+export default function Window({ title, children, className = '', bodyClass = '', onClose, closeRef, status }) {
   const [min, setMin] = useState(false);
   const [nope, setNope] = useState(false);
 
@@ -16,30 +16,25 @@ export default function Window({ title, icon, children, className = '', bodyClas
   };
 
   return (
-    <div className={`window ${nope ? 'is-nope' : ''} ${min ? 'is-min' : ''} ${className}`}>
+    <div className={`window ${nope ? 'is-nope' : ''} ${className}`}>
+      <span className="win-tip" role="status">
+        {nope ? 'nice try :)' : ''}
+      </span>
       <div className="win-bar">
-        <span className="win-icon">
-          <Icon name={icon} size={15} />
-        </span>
+        <button ref={closeRef} className="win-box" onClick={close} aria-label={onClose ? 'Close window' : 'Close window (it won’t)'} data-silent />
         <span className="win-title">{title}</span>
-        <span className="win-tip" role="status">
-          {nope ? 'nice try :)' : ''}
-        </span>
-        <div className="win-controls">
-          <button className="win-btn" onClick={() => setMin((m) => !m)} aria-label={min ? 'Restore window' : 'Minimize window'} aria-expanded={!min} data-silent>
-            <Icon name="minus" size={12} strokeWidth={3} />
-          </button>
-          <button className="win-btn" tabIndex={-1} aria-hidden="true" data-silent>
-            <Icon name="square" size={11} strokeWidth={2.6} />
-          </button>
-          <button ref={closeRef} className="win-btn win-btn--close" onClick={close} aria-label="Close window" data-silent>
-            <Icon name="x" size={12} strokeWidth={3} />
-          </button>
-        </div>
+        <button
+          className="win-box win-box--min"
+          onClick={() => setMin((m) => !m)}
+          aria-label={min ? 'Expand window' : 'Collapse window'}
+          aria-expanded={!min}
+          data-silent
+        />
       </div>
       <div className={`win-body ${bodyClass}`} hidden={min}>
         {children}
       </div>
+      {status && !min && <div className="win-status">{status}</div>}
     </div>
   );
 }

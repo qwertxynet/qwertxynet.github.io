@@ -1,53 +1,83 @@
+import { useCallback, useEffect, useState } from 'react';
 import { contact, site } from '../content';
+import { sfx } from '../audio/sfx';
 import Icon from './Icon';
+import Polaroid from './Polaroid';
+import LogoKeys, { LOGO_IMG } from './LogoKeys';
+
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Types the tagline one key at a time (with a clack per key when sound is on).
+function useTyping(text, run) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (reduceMotion()) {
+      setN(text.length);
+      return;
+    }
+    setN(0);
+    let i = 0;
+    const id = setInterval(() => {
+      i++;
+      setN(i);
+      if (text[i - 1] && text[i - 1] !== ' ') sfx.type();
+      if (i >= text.length) clearInterval(id);
+    }, 48);
+    return () => clearInterval(id);
+  }, [text, run]);
+  return text.slice(0, n);
+}
 
 export default function Hero() {
+  const [run, setRun] = useState(0);
+  const typed = useTyping(site.tagline, run);
+  const done = typed.length === site.tagline.length;
+  const replay = useCallback(() => setRun((r) => r + 1), []);
+
   return (
-    <section id="home" className="hero">
-      <div className="hero-copy">
-        <p className="hero-status glass-chip">
-          <span className="led" /> online · portfolio.{new Date().getFullYear()}
-        </p>
-        <p className="hero-name">{site.name}</p>
-        <h1 className="hero-title chrome" data-text={site.handle}>
-          {site.handle}
-        </h1>
-        <p className="hero-tagline">{site.tagline}</p>
-        <div className="hero-actions">
-          <a href="#work" className="btn btn--aqua btn--lg">
-            <Icon name="grid" /> View my work
-          </a>
-          <a href="#contact" className="btn btn--lg">
-            Say hi <Icon name="arrow" />
-          </a>
-          {contact.coffee && (
-            <a href={contact.coffee.href} className="btn btn--coffee btn--lg" target="_blank" rel="noreferrer">
-              <Icon name="coffee" /> Support me
-            </a>
-          )}
-        </div>
+    <section id="home" className="hero lamp">
+      <div className="hero-logo">
+        <picture>
+          <source type="image/avif" srcSet={LOGO_IMG.avif} sizes={LOGO_IMG.sizes} />
+          <img
+            className="hero-logo-img"
+            src="/brand/qwertxy-logo-1200.webp"
+            srcSet={LOGO_IMG.webp}
+            sizes={LOGO_IMG.sizes}
+            width="1200"
+            height="520"
+            alt={`QWERTXY: a beige keyboard spelling QWERTXY with a glowing Bondi blue X key, embossed ${site.name.toUpperCase()}`}
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
+        <LogoKeys onX={replay} />
       </div>
 
-      <div className="hero-visual">
-        <div className="orb-stage">
-          <div className="orb-glow" aria-hidden="true" />
-          <div className="orb-ring orb-ring--2" aria-hidden="true" />
-          <figure className="portrait">
-            <img src="/me.webp" alt={`${site.name} at night above the city lights`} width="900" height="1200" />
-            <span className="portrait-gloss" aria-hidden="true" />
-          </figure>
-          <div className="orb-ring orb-ring--1" aria-hidden="true" />
-          <div className="orb orb--aqua orb--sat orb--sat-1" aria-hidden="true" />
-          <div className="orb orb--aqua orb--sat orb--sat-2" aria-hidden="true" />
-          <div className="orb orb--ice orb--sat orb--sat-3" aria-hidden="true" />
-          <div className="glass-chip hero-chip hero-chip--1" aria-hidden="true">
-            <Icon name="sparkle" size={13} /> {site.role}
+      <div className="hero-desk">
+        <div className="hero-copy">
+          <h1 className="sr-only">
+            {site.name}: {site.tagline}
+          </h1>
+          <p className="hero-typed px" aria-hidden="true">
+            <span className="hero-prompt">&gt;</span> {typed}
+            <span className={`caret ${done ? 'is-idle' : ''}`} />
+          </p>
+          <div className="hero-actions">
+            <a href="#work" className="key key--bondi key--lg">
+              <Icon name="grid" size={18} /> VIEW MY WORK
+            </a>
+            <a href="#contact" className="key key--lg">
+              SAY HI <Icon name="arrow" size={18} />
+            </a>
+            {contact.coffee && (
+              <a href={contact.coffee.href} className="key key--lg" target="_blank" rel="noreferrer">
+                <Icon name="coffee" size={18} /> SUPPORT ME
+              </a>
+            )}
           </div>
-          <div className="glass-chip hero-chip hero-chip--2" aria-hidden="true">
-            <Icon name="code" size={14} /> web · robotics · design
-          </div>
-          <div className="orb-floor" aria-hidden="true" />
         </div>
+        <Polaroid className="polaroid--hero" tilt={4} eager />
       </div>
     </section>
   );

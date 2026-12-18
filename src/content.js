@@ -1,5 +1,13 @@
 // ─────────────────────────────────────────────────────────────
 //  Everything you'd want to edit lives in this one file.
+//
+//  Style: the QWERTXY brand. A cozy Y2K desk: the beige keyboard
+//  logo on a dark walnut desk under an amber lamp. Headings use the
+//  QX Pixel font (built from the logo's 5x7 glyphs by
+//  scripts/build-pixel-font.cjs), body text is Figtree, and the one
+//  script accent is Damion (stand-in until Nexa Script is licensed).
+//  Panels are beige plastic plates; Bondi blue marks the main action.
+//  Pixel headings are uppercased in the components, so write normally.
 // ─────────────────────────────────────────────────────────────
 
 export const site = {
@@ -10,7 +18,7 @@ export const site = {
   github: 'qwertxynet',
 };
 
-// Words that scroll across the chrome ribbon under the hero.
+// Words that scroll across the amber LED ticker under the hero.
 export const marquee = [
   'Computer engineering',
   'Client websites',
@@ -96,6 +104,6 @@ export const contact = {
     { label: 'GitHub', handle: '@qwertxynet', href: 'https://github.com/qwertxynet', icon: 'github' },
     { label: 'Buy Me a Coffee', handle: 'buymeacoffee.com/qwertxy', href: 'https://buymeacoffee.com/qwertxy', icon: 'coffee', tone: 'coffee' },
   ],
-  // Shown as a glossy coffee button in Contact and the footer.
+  // Shown as a beige keycap in the hero and Contact, and as a footer badge.
   coffee: { label: 'Buy me a coffee', href: 'https://buymeacoffee.com/qwertxy' },
 };

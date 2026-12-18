@@ -6,7 +6,7 @@ const BADGES = [
   ['MADE WITH', 'REACT'],
   ['BEST VIEWED', '1024×768'],
   ['Y2K', 'COMPLIANT'],
-  ['AERO', 'INSIDE'],
+  ['BEIGE', 'INSIDE'],
 ];
 
 // An honest hit counter: it counts *your* visits, in your browser only.
@@ -26,28 +26,24 @@ export default function Footer() {
     <footer className="footer">
       <div className="badges">
         {BADGES.map(([a, b]) => (
-          <span key={a} className="badge88">
+          <span key={a} className="badge88 px">
             <span>{a}</span>
             <strong>{b}</strong>
           </span>
         ))}
         {contact.coffee && (
-          <a className="badge88 badge88--coffee" href={contact.coffee.href} target="_blank" rel="noreferrer" aria-label="Buy me a coffee">
+          <a className="badge88 px" href={contact.coffee.href} target="_blank" rel="noreferrer" aria-label="Buy me a coffee">
             <span>BUY ME A</span>
-            <strong>COFFEE ☕</strong>
+            <strong>COFFEE</strong>
           </a>
         )}
       </div>
       <div className="counter" title="How many times you have visited, counted in your own browser">
-        <span>your visits</span>
-        <span className="counter-digits">
-          {String(visits).padStart(6, '0').split('').map((d, i) => (
-            <b key={i}>{d}</b>
-          ))}
-        </span>
+        <span className="px">YOUR VISITS</span>
+        <span className="lcd counter-lcd">{String(visits).padStart(6, '0')}</span>
       </div>
       <p className="footer-copy">
-        © {new Date().getFullYear()} {site.name} · {site.handle} · hand-polished chrome
+        © {new Date().getFullYear()} {site.name} · {site.handle} · built on a walnut desk
       </p>
     </footer>
   );

@@ -5,14 +5,14 @@ import { peekAudio } from '../audio/engine';
 import { local } from '../storage';
 
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-const BARS = 18;
+const BARS = 16;
 
 export default function MusicPlayer() {
   const [open, setOpen] = useState(() => {
-    // Phones always start with the small orb so the player never covers content.
+    // Phones always start folded (the small disc) so the player never covers content.
     if (window.innerWidth <= 760) return false;
     const saved = local.get('qx-amp-open');
-    return saved ? saved === '1' : window.innerWidth > 1100;
+    return saved === '1'; // starts folded so it never covers the hero Polaroid
   });
   const [playing, setPlaying] = useState(false);
   const [track, setTrack] = useState(player.track);
@@ -37,9 +37,8 @@ export default function MusicPlayer() {
     const data = new Uint8Array(32);
     const peaks = new Array(BARS).fill(0);
     const grad = ctx.createLinearGradient(0, H, 0, 0);
-    grad.addColorStop(0, '#2a9fdc');
-    grad.addColorStop(0.6, '#7fdcff');
-    grad.addColorStop(1, '#ffffff');
+    grad.addColorStop(0, '#26301a');
+    grad.addColorStop(1, '#3f4d28');
     let raf;
     let lastClock = 0;
     const draw = (now) => {
@@ -55,7 +54,7 @@ export default function MusicPlayer() {
         ctx.fillStyle = grad;
         // segmented LCD bars
         for (let y = H; y > H - h; y -= 4) ctx.fillRect(i * bw + 1.5, y - 3, bw - 3, 2.6);
-        ctx.fillStyle = 'rgba(255,255,255,.95)';
+        ctx.fillStyle = 'rgba(38,48,26,.9)';
         ctx.fillRect(i * bw + 1.5, H - peaks[i] - 3, bw - 3, 1.6);
       }
       if (now - lastClock > 250) {
@@ -88,56 +87,52 @@ export default function MusicPlayer() {
 
   if (!open) {
     return (
-      <button className={`amp-orb ${playing ? 'is-playing' : ''}`} onClick={() => setOpen(true)} aria-label="Open the Q-Amp music player">
-        <span className="orb orb--aqua" />
-        <Icon name="music" size={20} />
+      <button className={`amp-mini ${playing ? 'is-playing' : ''}`} onClick={() => setOpen(true)} aria-label="Open the Q-Amp CD player">
+        <span className="cd-disc" aria-hidden="true" />
+        <Icon name="music" size={16} className="amp-mini-note" />
       </button>
     );
   }
 
   const t = TRACKS[track];
   return (
-    <aside className="amp" aria-label="Q-Amp music player">
-      <div className="amp-bar">
-        <span className="amp-brand">
-          <Icon name="music" size={13} /> Q-AMP
-        </span>
-        <button className="win-btn" onClick={() => setOpen(false)} aria-label="Minimize player" data-silent>
-          <Icon name="minus" size={12} strokeWidth={3} />
-        </button>
-      </div>
-      <div className="amp-lcd">
-        <div className="amp-lcd-top">
-          <span className="amp-state">{playing ? '▶' : '❚❚'}</span>
-          <span className="amp-time">{fmt(time)}</span>
-          <span className="amp-kbps">
-            {t.bpm}bpm
-            <br />
-            live synth
-          </span>
+    <aside className={`amp ${playing ? 'is-playing' : ''}`} aria-label="Q-Amp CD player">
+      <div className="amp-body">
+        <div className="amp-lid" aria-hidden="true">
+          <span className="cd-disc" />
+          <span className="amp-lid-label px">Q-AMP</span>
         </div>
-        <div className="amp-title" aria-live="polite">
-          <span key={track} className={playing ? 'is-scrolling' : ''}>
-            {String(track + 1).padStart(2, '0')}. {t.title} ~ Qwertxy
-          </span>
+        <div className="lcd amp-lcd">
+          <div className="amp-lcd-top">
+            <span>{String(track + 1).padStart(2, '0')}</span>
+            <span className="amp-state">{playing ? '▸' : '||'}</span>
+            <span className="amp-time">{fmt(time)}</span>
+          </div>
+          <div className="amp-title" aria-live="polite">
+            <span key={track} className={playing ? 'is-scrolling' : ''}>
+              {t.title.toUpperCase()} · {t.bpm} BPM
+            </span>
+          </div>
+          <canvas ref={canvasRef} className="amp-viz" aria-hidden="true" />
         </div>
-        <canvas ref={canvasRef} className="amp-viz" aria-hidden="true" />
+        <div className="amp-keys">
+          <button className="key key--sm key--icon" onClick={() => skip(-1)} aria-label="Previous track">
+            <Icon name="prev" size={14} />
+          </button>
+          <button className={`key key--sm key--icon amp-play ${playing ? 'key--bondi is-down' : ''}`} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
+            <Icon name={playing ? 'pause' : 'play'} size={15} />
+          </button>
+          <button className="key key--sm key--icon" onClick={() => skip(1)} aria-label="Next track">
+            <Icon name="next" size={14} />
+          </button>
+        </div>
       </div>
-      <div className="amp-controls">
-        <button className="amp-btn" onClick={() => skip(-1)} aria-label="Previous track">
-          <Icon name="prev" size={15} />
-        </button>
-        <button className={`amp-btn amp-btn--play ${playing ? 'is-on' : ''}`} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
-          <Icon name={playing ? 'pause' : 'play'} size={17} />
-        </button>
-        <button className="amp-btn" onClick={() => skip(1)} aria-label="Next track">
-          <Icon name="next" size={15} />
-        </button>
-        <label className="amp-vol">
-          <span className="sr-only">Volume</span>
-          <Icon name="soundOn" size={14} />
-          <input type="range" min="0" max="1" step="0.01" value={vol} onChange={onVol} style={{ '--v': `${vol * 100}%` }} />
+      <div className="amp-foot">
+        <label className="amp-vol px">
+          <span>VOL</span>
+          <input type="range" min="0" max="1" step="0.01" value={vol} onChange={onVol} style={{ '--v': `${vol * 100}%` }} aria-label="Volume" />
         </label>
+        <button className="win-box win-box--min" onClick={() => setOpen(false)} aria-label="Minimize CD player" data-silent />
       </div>
     </aside>
   );

@@ -88,19 +88,19 @@ function CaseStudy({ project, onClose }) {
   return (
     <div className="case-overlay" role="dialog" aria-modal="true" aria-label={project.title} onClick={onClose}>
       <div className="case-shell" onClick={(e) => e.stopPropagation()}>
-        <Window title={`${project.title}.prj`} icon="gear" bodyClass="case-body" onClose={onClose} closeRef={closeRef}>
+        <Window title={`${project.title.toUpperCase()}.PRJ`} bodyClass="case-body" onClose={onClose} closeRef={closeRef}>
           <Viewer media={project.media} title={project.title} />
           <div className="case-info">
-            <p className="eyebrow">
-              {project.kind} · {project.year}
+            <p className="case-kind px">
+              {project.kind.toUpperCase()} · {project.year.toUpperCase()}
             </p>
-            <h3 className="case-title">{project.title}</h3>
+            <h3 className="case-title px">{project.title}</h3>
             {project.summary.map((p, n) => (
               <p key={n} className="case-p">
                 {p}
               </p>
             ))}
-            <h4 className="case-h">What I did</h4>
+            <h4 className="case-h px">WHAT I DID</h4>
             <ul className="case-list">
               {project.did.map((d) => (
                 <li key={d}>{d}</li>
@@ -135,18 +135,19 @@ export default function Engineering() {
   return (
     <section id="engineering" className="section reveal">
       <div className="section-head">
-        <p className="eyebrow">02 · Engineering</p>
-        <h2 className="section-title chrome">ENGINEERING</h2>
-        <p className="section-intro">{engineering.intro}</p>
+        <p className="eyebrow">
+          <span className="led led--a" aria-hidden="true" /> 02 · ENGINEERING
+        </p>
+        <h2 className="section-title">ENGINEERING</h2>
       </div>
 
       <div className="eng-grid">
         {engineering.projects.map((p, i) => (
-          <article key={p.id} className={`eng-card glass ${i === 0 ? 'eng-card--hero' : ''}`}>
+          <article key={p.id} className={`eng-card plate ${i === 0 ? 'eng-card--hero' : ''}`}>
             <button className="eng-cover" onClick={() => show(p)} aria-label={`Open ${p.title}`} data-silent>
               <img src={p.cover} alt="" loading="lazy" />
-              <span className="eng-cover-gloss" aria-hidden="true" />
-              <span className="eng-count">
+              <span className="eng-cover-glass" aria-hidden="true" />
+              <span className="eng-count px">
                 <Icon name="image" size={13} /> {p.media.filter((m) => !m.video).length}
                 {p.media.some((m) => m.video) && (
                   <>
@@ -157,10 +158,10 @@ export default function Engineering() {
               </span>
             </button>
             <div className="eng-text">
-              <p className="eng-kind">
-                {p.kind} · {p.year}
+              <p className="eng-kind px">
+                {p.kind.toUpperCase()} · {p.year.toUpperCase()}
               </p>
-              <h3 className="eng-title">{p.title}</h3>
+              <h3 className="eng-title px">{p.title}</h3>
               <p className="eng-blurb">{p.blurb}</p>
               {i === 0 && (
                 <ul className="case-list eng-hero-list">
@@ -170,15 +171,15 @@ export default function Engineering() {
                 </ul>
               )}
               <div className="eng-foot">
-                <div className="eng-tools">
+                <div className="eng-tools chips">
                   {p.tools.slice(0, 3).map((t) => (
-                    <span key={t} className="pill">
+                    <span key={t} className="chip">
                       {t}
                     </span>
                   ))}
                 </div>
-                <button className="btn btn--sm btn--aqua" onClick={() => show(p)} data-silent>
-                  Open <Icon name="arrow" size={14} />
+                <button className="key key--sm key--bondi" onClick={() => show(p)} data-silent>
+                  OPEN <Icon name="arrow" size={14} />
                 </button>
               </div>
             </div>

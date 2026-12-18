@@ -4,15 +4,18 @@ import { sfx } from '../audio/sfx';
 import { site } from '../content';
 import Icon from './Icon';
 
-const MESSAGES = [
-  'Polishing chrome…',
-  'Inflating bubbles…',
-  'Calibrating lens flare…',
-  'Loading creativity.dll…',
-  'Defragmenting ideas…',
-  'Ready.',
+// Lines the beige computer prints while it boots (one appears per ~14% of progress).
+const LINES = [
+  'QWERTXY BIOS v2.6  (C) ' + new Date().getFullYear(),
+  'MEMORY TEST ........ 640K OK',
+  'DETECTING KEYBOARD .. BEIGE, 7 KEYS',
+  'BONDI BLUE X KEY ..... FOUND',
+  'LOADING DESK.SYS',
+  'WARMING UP THE LAMP',
+  'READY.',
 ];
 
+// A beige CRT on the walnut desk warms up, prints its boot log, then offers power-on.
 export default function BootScreen({ onDone }) {
   const { setSoundOn } = useSound();
   const [progress, setProgress] = useState(0);
@@ -22,11 +25,12 @@ export default function BootScreen({ onDone }) {
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const total = reduce ? 500 : 2600;
+    const total = reduce ? 300 : 2500;
     const start = performance.now();
     let raf;
     const tick = (now) => {
-      const p = Math.min(100, ((now - start) / total) * 100);
+      // rAF timestamps can be a hair earlier than `start`, so clamp to 0..100
+      const p = Math.max(0, Math.min(100, ((now - start) / total) * 100));
       setProgress(p);
       if (p < 100) raf = requestAnimationFrame(tick);
     };
@@ -51,39 +55,50 @@ export default function BootScreen({ onDone }) {
       sfx.startup();
     }
     setLeaving(true);
-    setTimeout(onDone, 750);
+    setTimeout(onDone, 700);
   };
 
-  const msg = MESSAGES[Math.min(MESSAGES.length - 1, Math.floor((progress / 100) * (MESSAGES.length - 1)))];
+  const shown = LINES.slice(0, Math.max(1, Math.ceil((progress / 100) * LINES.length)));
+  const blocks = 20;
+  const filled = Math.max(0, Math.min(blocks, Math.round((progress / 100) * blocks)));
 
   return (
-    <div className={`boot ${leaving ? 'boot--leaving' : ''}`} role="dialog" aria-modal="true" aria-label="Welcome">
-      <div className="boot-inner">
-        <div className="boot-orb">
-          <div className="orb orb--chrome" />
-          <div className="boot-ring" />
-        </div>
-        <h1 className="chrome boot-title">{site.handle}</h1>
-        <p className="boot-sub">{site.role}</p>
-
-        <div className={`boot-load ${ready ? 'is-done' : ''}`} aria-hidden={ready}>
-          <div className="boot-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
-            <div className="boot-fill" style={{ width: `${progress}%` }} />
+    <div className={`boot ${leaving ? 'boot--leaving' : ''}`} role="dialog" aria-modal="true" aria-label="Welcome to QWERTXY">
+      <div className="boot-stage">
+        <div className="crt" aria-hidden="true">
+          <div className="crt-screen">
+            <div className="crt-glass px">
+              <div className="crt-log">
+                {shown.map((l, i) => (
+                  <p key={i}>{l}</p>
+                ))}
+              </div>
+              <div className="crt-bar">
+                <span>{'█'.repeat(filled)}</span>
+                <span className="crt-bar-empty">{'░'.repeat(blocks - filled)}</span>
+              </div>
+              {ready && <p className="crt-prompt">POWER ON?<span className="crt-caret" /></p>}
+            </div>
           </div>
-          <p className="boot-msg">{msg}</p>
+          <div className="crt-chin">
+            <span className="crt-badge px">QWERTXY</span>
+            <span className="crt-vents" />
+            <span className="led led--g" />
+          </div>
         </div>
 
         <div className={`boot-actions ${ready ? 'is-ready' : ''}`}>
-          <button ref={enterRef} className="btn btn--aqua btn--lg" onClick={() => enter(true)} disabled={!ready} data-silent>
-            <Icon name="soundOn" /> Enter with sound
+          <button ref={enterRef} className="key key--bondi key--lg" onClick={() => enter(true)} disabled={!ready} data-silent>
+            <Icon name="soundOn" size={18} /> POWER ON WITH SOUND
           </button>
-          <button className="btn btn--lg" onClick={() => enter(false)} disabled={!ready} data-silent>
-            Enter quietly
+          <button className="key key--lg" onClick={() => enter(false)} disabled={!ready} data-silent>
+            QUIETLY
           </button>
         </div>
-        <p className={`boot-hint ${ready ? 'is-hidden' : ''}`}>press any key to skip</p>
+        <p className={`boot-hint px ${ready ? 'is-hidden' : ''}`}>PRESS ANY KEY TO SKIP</p>
+        <div className="sr-only" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)} aria-label="Starting up" />
       </div>
-      <p className="boot-foot">© {new Date().getFullYear()} {site.name} · Qwertxy OS</p>
+      <p className="boot-foot">© {new Date().getFullYear()} {site.name}</p>
     </div>
   );
 }

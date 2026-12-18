@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: 'QX Pixel'; src: url('../public/fonts/qwertxy-pixel.woff2') format('woff2'); }
+  * { box-sizing: border-box; margin: 0 }
+  body { width: 1400px; padding: 40px; color: #f6ead6; font-family: system-ui;
+    background: radial-gradient(55% 45% at 50% 18%, rgba(255,196,126,.42), rgba(255,159,74,.14) 45%, transparent 70%),
+      radial-gradient(130% 100% at 50% 40%, transparent 55%, rgba(11,4,2,.6) 100%),
+      url('../public/textures/walnut.webp') 0 0 / 1200px 900px repeat; }
+  .px { font-family: 'QX Pixel'; }
+  h1 { font: 40px/1 'QX Pixel'; color: #ffc47e; margin-bottom: 8px }
+  p.note { font-size: 16px; color: #d9b88f; margin-bottom: 26px }
+  .plate { background: linear-gradient(180deg,#f4ecda,#e6d8bb); color: #4a4038; border-radius: 16px; padding: 26px 30px; margin-bottom: 22px;
+    box-shadow: inset 0 2px 0 #fffaf0, inset 0 -3px 0 #cdbd98, 0 6px 0 #b8a37c, 0 20px 30px -12px rgba(40,18,6,.85) }
+  .set { font: 40px/1.5 'QX Pixel'; letter-spacing: 0; word-break: break-all }
+  .set b { font-weight: inherit; color: #00728c }
+  .sizes div { font-family: 'QX Pixel'; margin: 6px 0; white-space: nowrap }
+</style></head><body>
+<h1>QWERTXY PIXEL · specimen</h1>
+<p class="note">Your logo/card glyphs in charcoal; characters I drew in the same 5×7 bold style in <span style="color:#6fd3e8">blue</span>. Background: the walnut tile under the CSS spotlight.</p>
+<div class="plate"><div class="set" id="set"></div></div>
+<div class="plate sizes">
+  <div style="font-size:60px">QWERTXY <b style="color:#0095b6;font-weight:inherit">X</b> Portfolio</div>
+  <div style="font-size:30px">Creative, professional work designed to solve problems.</div>
+  <div style="font-size:20px">CLIENT WORK · SAN DIEGO DIRECT → sandiego.direct (2026) 100% #14968 @qwertxynet</div>
+  <div style="font-size:20px">Conversation Café · Toy Train.prj · C:\QWERTXY\Projects · Q-Amp 01 02:14 172 BPM ✦ ▸ ▾ ↓ ×</div>
+  <div style="font-size:10px">10px: the quick brown fox jumps over the lazy dog 0123456789 — THE QUICK BROWN FOX</div>
+</div>
+<script>
+  const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', lower = 'abcdefghijklmnopqrstuvwxyz', rest = '0123456789 .,:;!?\'"()+-=_/\\|#@%&*<>·→←↓▸▾✦×…é';
+  const NEW = new Set([...'FJZjzé0123456789,;!?\'"()+=_#@%*>\\|·→←↓▸▾✦×…']);
+  document.getElementById('set').innerHTML = [upper, lower, rest].map((s) => [...s].map((c) => { const e = c === '<' ? '&lt;' : c === '&' ? '&amp;' : c; return NEW.has(c) || c === 'm' ? '<b>' + e + '</b>' : e; }).join('')).join('<br>');
+</script>
+</body></html>

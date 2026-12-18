@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import Window from './Window';
 import Icon from './Icon';
 import { projects as cfg, site } from '../content';
 import { session } from '../storage';
@@ -90,55 +89,60 @@ function useRepos() {
   return state;
 }
 
+// A beige plate with screws and a dark printed link strip (the business card's back).
 function ProjectCard({ repo, index }) {
-  const gem = GEM[repo.language] || '#9fb3c6';
+  const led = GEM[repo.language] || '#9fb3c6';
+  const title = repo.title || pretty(repo.name);
   return (
-    <article className={`card glass ${repo.client ? 'card--client' : ''}`} style={{ '--gem': gem, '--i': index }}>
-      <div className="card-shine" aria-hidden="true" />
+    <article className={`proj plate ${repo.client ? 'proj--client' : ''}`} style={{ '--i': index }}>
+      <span className="screw tl" aria-hidden="true" />
+      <span className="screw tr" aria-hidden="true" />
       {repo.client && (
-        <span className="card-ribbon">
-          <Icon name="sparkle" size={11} /> Client work
-        </span>
+        <p className="proj-badge px">
+          <span className="led led--b" aria-hidden="true" /> CLIENT WORK
+        </p>
       )}
-      <header className="card-head">
-        <span className="gem" aria-hidden="true" />
-        <div className="card-heading">
-          <h3 className="card-title">{repo.title || pretty(repo.name)}</h3>
-          {repo.role && <p className="card-role">{repo.role}</p>}
-        </div>
-      </header>
-      <p className="card-desc" dir="auto">
+      <h3 className="proj-title px">{title}</h3>
+      {repo.role && <p className="proj-role">{repo.role}</p>}
+      <p className="proj-desc" dir="auto">
         {repo.description || 'No description yet.'}
       </p>
-      <div className="card-meta">
+      <div className="proj-meta">
         {repo.client ? (
-          repo.stack.map((s) => (
-            <span key={s} className="pill">
-              {s}
-            </span>
-          ))
+          <div className="chips">
+            {repo.stack.map((s) => (
+              <span key={s} className="chip">
+                {s}
+              </span>
+            ))}
+          </div>
         ) : (
           <>
-            {repo.language && <span className="pill">{repo.language}</span>}
-            <span className="card-stat" title={`${repo.stars} stars`}>
-              <Icon name="star" size={13} /> {repo.stars}
+            {repo.language && (
+              <span className="proj-lang">
+                <span className="lang-dot" style={{ background: led }} aria-hidden="true" />
+                {repo.language}
+              </span>
+            )}
+            <span className="proj-stat" title={`${repo.stars} stars`}>
+              <Icon name="star" size={14} /> {repo.stars}
             </span>
-            <span className="card-stat">updated {ago(repo.updated)}</span>
+            <span className="proj-stat">updated {ago(repo.updated)}</span>
           </>
         )}
       </div>
-      <footer className="card-actions">
+      <div className="strip proj-strip">
         {repo.url && (
-          <a className="btn btn--sm" href={repo.url} target="_blank" rel="noreferrer">
-            <Icon name="code" size={15} /> Code
+          <a href={repo.url} target="_blank" rel="noreferrer" aria-label={`${title} source code on GitHub`}>
+            <Icon name="code" size={15} /> CODE ▸
           </a>
         )}
         {repo.live && (
-          <a className="btn btn--sm btn--aqua" href={repo.live} target="_blank" rel="noreferrer">
-            <Icon name="play" size={13} /> {repo.client ? `Visit ${repo.live.replace(/^https?:\/\//, '')}` : 'Live'}
+          <a href={repo.live} target="_blank" rel="noreferrer" aria-label={`Open ${title}`}>
+            <Icon name="play" size={13} /> {repo.client ? repo.live.replace(/^https?:\/\//, '').toUpperCase() : 'LIVE'} ▸
           </a>
         )}
-      </footer>
+      </div>
     </article>
   );
 }
@@ -158,50 +162,41 @@ export default function Projects() {
   return (
     <section id="work" className="section reveal">
       <div className="section-head">
-        <p className="eyebrow">01 · Work</p>
-        <h2 className="section-title chrome">PROJECTS</h2>
-        <p className="section-intro">{cfg.intro}</p>
+        <p className="eyebrow">
+          <span className="led led--a" aria-hidden="true" /> 01 · WORK
+        </p>
+        <h2 className="section-title">PROJECTS</h2>
       </div>
 
-      <Window title={`C:\\${site.handle}\\Projects`} icon="grid" bodyClass="projects-body">
-        <div className="toolbar">
-          <div className="segmented" role="tablist" aria-label="Filter by language">
-            {languages.map((l) => (
-              <button key={l} role="tab" aria-selected={filter === l} className={filter === l ? 'is-on' : ''} onClick={() => setFilter(l)}>
-                {l}
-              </button>
-            ))}
-          </div>
-          <span className={`sync sync--${status}`}>
-            <span className="led" />
-            {status === 'loading' ? 'syncing with GitHub…' : status === 'live' ? `${ghRepos.length} live from GitHub` : 'offline copy'}
-          </span>
+      <div className="toolbar">
+        <div className="filter-keys" role="group" aria-label="Filter projects by language">
+          {languages.map((l) => (
+            <button key={l} aria-pressed={filter === l} className={`key key--sm ${filter === l ? 'key--bondi is-down' : ''}`} onClick={() => setFilter(l)}>
+              {l.toUpperCase()}
+            </button>
+          ))}
         </div>
+        <span className={`sync px sync--${status}`}>
+          <span className={`led ${status === 'loading' ? 'led--a' : status === 'live' ? 'led--g' : ''}`} aria-hidden="true" />
+          {status === 'loading' ? 'SYNCING…' : status === 'live' ? `${ghRepos.length} LIVE FROM GITHUB` : 'OFFLINE COPY'}
+        </span>
+      </div>
 
-        {status === 'loading' ? (
-          <div className="loading">
-            <div className="xp-bar">
-              <span />
-              <span />
-              <span />
-            </div>
-            <p>Fetching repositories…</p>
-          </div>
-        ) : (
-          <div className="cards">
-            {shown.map((r, i) => (
-              <ProjectCard key={r.name} repo={r} index={i} />
-            ))}
-          </div>
-        )}
-
-        <div className="win-status">
-          <span>{shown.length} object(s)</span>
-          <a href={`https://github.com/${site.github}`} target="_blank" rel="noreferrer">
-            github.com/{site.github} <Icon name="external" size={12} />
-          </a>
+      {status === 'loading' ? (
+        <p className="loading px">LOADING REPOSITORIES…</p>
+      ) : (
+        <div className="projs">
+          {shown.map((r, i) => (
+            <ProjectCard key={r.name} repo={r} index={i} />
+          ))}
         </div>
-      </Window>
+      )}
+
+      <p className="projs-foot px">
+        <a href={`https://github.com/${site.github}`} target="_blank" rel="noreferrer">
+          GITHUB.COM/{site.github.toUpperCase()} <Icon name="external" size={14} />
+        </a>
+      </p>
     </section>
   );
 }
