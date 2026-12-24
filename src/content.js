@@ -50,10 +50,24 @@ export const projects = {
       live: 'https://sandiego.direct',
     },
   ],
+  // Private / in-house builds shown without source-code links.
+  private: [
+    {
+      name: 'voice-assistant',
+      title: 'Voice Assistant',
+      role: 'Local AI & multi-agent system',
+      badge: 'LOCAL AI · PRIVATE',
+      description:
+        'Local-first voice assistant and multi-agent AI swarm that brings AI straight to your desk: live Discord voice calls with speech recognition and neural voices, multi-PC local model routing over Tailscale, dedicated bots per tool, and a private web command center.',
+      language: 'Python',
+      stack: ['Python', 'Ollama', 'Whisper', 'Discord.py', 'Tailscale'],
+      live: null,
+    },
+  ],
   // Shown first, in this order. Any other public repos follow, newest first.
   featured: ['niyyah', 'conversation-cafe', 'qahwa', 'amthal', 'cook', 'drop-in'],
   // Public repos to leave off the portfolio.
-  hide: ['lab4-shaonmo'],
+  hide: ['lab4-shaonmo', 'local-voice-assistant'],
   // Nicer display names (otherwise "my-repo" becomes "My Repo").
   titles: {
     'conversation-cafe': 'Conversation Café',

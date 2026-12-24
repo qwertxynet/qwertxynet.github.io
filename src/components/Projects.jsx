@@ -46,7 +46,8 @@ function normalize(r) {
   };
 }
 
-const CLIENT = (cfg.client || []).map((c) => ({ ...c, client: true, url: null }));
+const CLIENT = (cfg.client || []).map((c) => ({ ...c, client: true, badge: c.badge || 'CLIENT WORK', url: null }));
+const PRIVATE = (cfg.private || []).map((p) => ({ ...p, privateProject: true, badge: p.badge || 'PRIVATE REPO', url: null }));
 
 function useRepos() {
   const [state, setState] = useState({ status: 'loading', repos: [] });
@@ -94,12 +95,12 @@ function ProjectCard({ repo, index }) {
   const led = GEM[repo.language] || '#9fb3c6';
   const title = repo.title || pretty(repo.name);
   return (
-    <article className={`proj plate ${repo.client ? 'proj--client' : ''}`} style={{ '--i': index }}>
+    <article className={`proj plate ${repo.client || repo.privateProject ? 'proj--client' : ''}`} style={{ '--i': index }}>
       <span className="screw tl" aria-hidden="true" />
       <span className="screw tr" aria-hidden="true" />
-      {repo.client && (
+      {(repo.client || repo.privateProject) && (
         <p className="proj-badge px">
-          <span className="led led--b" aria-hidden="true" /> CLIENT WORK
+          <span className={`led ${repo.privateProject ? 'led--g' : 'led--b'}`} aria-hidden="true" /> {repo.badge}
         </p>
       )}
       <h3 className="proj-title px">{title}</h3>
@@ -108,7 +109,7 @@ function ProjectCard({ repo, index }) {
         {repo.description || 'No description yet.'}
       </p>
       <div className="proj-meta">
-        {repo.client ? (
+        {repo.client || repo.privateProject ? (
           <div className="chips">
             {repo.stack.map((s) => (
               <span key={s} className="chip">
@@ -142,6 +143,9 @@ function ProjectCard({ repo, index }) {
             <Icon name="play" size={13} /> {repo.client ? repo.live.replace(/^https?:\/\//, '').toUpperCase() : 'LIVE'} ▸
           </a>
         )}
+        {repo.privateProject && !repo.url && !repo.live && (
+          <span aria-label={`${title} is a private repository`}>PRIVATE REPO · BUILT LOCAL</span>
+        )}
       </div>
     </article>
   );
@@ -151,7 +155,7 @@ export default function Projects() {
   const { status, repos: ghRepos } = useRepos();
   const [filter, setFilter] = useState('All');
 
-  const repos = useMemo(() => (status === 'loading' ? [] : [...CLIENT, ...ghRepos]), [status, ghRepos]);
+  const repos = useMemo(() => (status === 'loading' ? [] : [...CLIENT, ...PRIVATE, ...ghRepos]), [status, ghRepos]);
   const languages = useMemo(
     () => ['All', ...(CLIENT.length ? ['Client'] : []), ...new Set(repos.map((r) => r.language).filter(Boolean))],
     [repos],
